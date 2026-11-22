@@ -948,6 +948,7 @@
 	<a class="nav-link" href="#exam-queues">Queues</a>
 	<a class="nav-link" href="#exam-stl-stack-queue">STL stack and queue</a>
 	<a class="nav-link" href="#exam-linked-lists">Linked lists</a>
+	<a class="nav-link" href="#exam-binary-search-trees">Binary search trees</a>
 </details>
 
 
@@ -1543,6 +1544,193 @@ List is empty: 1</code></pre>
 <table><thead><tr><th scope="col">Feature</th><th scope="col">Array</th><th scope="col">Singly linked list</th></tr></thead><tbody><tr><td>Memory layout</td><td>Contiguous elements</td><td>Nodes connected by pointers</td></tr><tr><td>Access by index</td><td>Direct: <code>items[i]</code>, O(1)</td><td>Follow links, O(n)</td></tr><tr><td>Insertion/removal in the middle</td><td>Usually requires shifting elements</td><td>Update links once the preceding node is known</td></tr><tr><td>Finding a position</td><td>Direct by index</td><td>Usually requires traversal</td></tr><tr><td>Extra storage</td><td>No next pointer per element</td><td>A next pointer in each node</td></tr><tr><td>Size</td><td>A fixed array has a fixed capacity</td><td>Nodes can be allocated and deleted as needed</td></tr><tr><th scope="row">Advantages</th><td>O(1) indexed access, compact storage without a link per item and efficient sequential traversal.</td><td>Grows or shrinks node by node; insertion and removal need no shifting once the necessary pointers are known.</td></tr><tr><th scope="row">Disadvantages</th><td>A fixed array cannot grow; insertion or removal in the middle usually requires shifting elements.</td><td>O(n) indexed access, extra pointer storage and manual node allocation and cleanup in our implementation.</td></tr><tr><th scope="row">Use cases</th><td>Indexed tables, fixed-size collections and frequent access by position.</td><td>Collections that grow or shrink and need frequent insertion or removal at known positions, such as linked stacks and queues.</td></tr></tbody></table>
 <h4>Exam reminders</h4>
 <ul><li>An empty list has <code>head == nullptr</code>.</li><li>Never access <code>current-&gt;data</code> or <code>current-&gt;next</code> when <code>current</code> is <code>nullptr</code>.</li><li>Traverse using a separate pointer; preserve <code>head</code>.</li><li><code>new</code> allocates a node; <code>delete</code> releases it.</li><li>Deleting a node does not automatically repair the list’s links.</li><li>Never access a node after deleting it.</li><li>Insertion and removal can be O(1) when the necessary pointers are already available. Finding the position may take O(n).</li><li>Delete all dynamically allocated nodes when finished.</li></ul>
+</details>
+<details class="card exam-disclosure exam-topic" id="exam-binary-search-trees">
+<summary><h3>Binary search trees</h3></summary>
+<p>A binary search tree (<strong>BST</strong>) is a tree where each node has at most two children and follows this rule:</p>
+<ul><li>All values in the <strong>left subtree</strong> are smaller than the node’s value.</li><li>All values in the <strong>right subtree</strong> are larger than the node’s value.</li><li>The same rule applies at every node.</li></ul>
+<p>For this example, duplicate values are ignored.</p>
+<pre><code>          40
+         /  \
+       20    60
+      / \    / \
+    10  30  50  70</code></pre>
+<p>The rule applies to the <strong>whole subtree</strong>, not just the immediate children. Every value in the left subtree of <code>40</code> must be smaller than <code>40</code>.</p>
+<h4>Drawing a tree from an insertion sequence</h4>
+<p>Insert these values in order: <code>40, 20, 60, 10, 30, 50, 70</code>.</p>
+<table><thead><tr><th scope="col">Value</th><th scope="col">Comparisons</th><th scope="col">Position</th></tr></thead><tbody><tr><th scope="row">40</th><td>Tree is empty</td><td>Becomes the root</td></tr><tr><th scope="row">20</th><td>Smaller than 40</td><td>Left of 40</td></tr><tr><th scope="row">60</th><td>Larger than 40</td><td>Right of 40</td></tr><tr><th scope="row">10</th><td>Smaller than 40, then 20</td><td>Left of 20</td></tr><tr><th scope="row">30</th><td>Smaller than 40, larger than 20</td><td>Right of 20</td></tr><tr><th scope="row">50</th><td>Larger than 40, smaller than 60</td><td>Left of 60</td></tr><tr><th scope="row">70</th><td>Larger than 40, then 60</td><td>Right of 60</td></tr></tbody></table>
+<p><strong>Insertion order matters:</strong> The same values can produce different tree shapes when inserted in a different order.</p>
+<h4>Recursive insertion</h4>
+<ol><li>If the pointer is <code>nullptr</code>, create and return a new node.</li><li>If the value is smaller, recursively insert into the left subtree.</li><li>If the value is larger, recursively insert into the right subtree.</li><li>Return the current node.</li></ol>
+<p>Assigning the returned pointer reconnects the subtree:</p>
+<details class="exam-disclosure exam-code" id="exam-bst-insert-snippet">
+<summary><h4>Reconnect the subtree — code snippet</h4></summary>
+<pre><code class="language-cpp">root-&gt;left = insert(root-&gt;left, value);</code></pre>
+</details>
+<h4>Recursive search</h4>
+<p>Compare the target with the current node:</p>
+<ul><li>If the pointer is <code>nullptr</code>, the target is absent.</li><li>If the values match, the target is found.</li><li>If the target is smaller, search left.</li><li>If the target is larger, search right.</li></ul>
+<p>Searching for <code>30</code> follows: <code>40 → 20 → 30 → Found</code>.</p>
+<h4>Finding the minimum</h4>
+<p>The minimum value is in the <strong>leftmost node</strong>. Starting at the root, follow left pointers until there is no left child.</p>
+<pre><code>40 → 20 → 10
+          ↑
+        Minimum</code></pre>
+<p>Check that the tree is nonempty before trying to access its minimum.</p>
+<h4>Traversals</h4>
+<p>A traversal visits every node in a particular order.</p>
+<table><thead><tr><th scope="col">Traversal</th><th scope="col">Visit order</th><th scope="col">Output for the example tree</th></tr></thead><tbody><tr><th scope="row">Inorder</th><td>Left → Node → Right</td><td><code>10 20 30 40 50 60 70</code></td></tr><tr><th scope="row">Preorder</th><td>Node → Left → Right</td><td><code>40 20 10 30 60 50 70</code></td></tr><tr><th scope="row">Postorder</th><td>Left → Right → Node</td><td><code>10 30 20 50 70 60 40</code></td></tr></tbody></table>
+<p><strong>Exam reminder:</strong> Inorder traversal of a BST produces values in ascending order.</p>
+<h4>Complete example</h4>
+<p>This program creates the tree, performs recursive insertion and search, finds the minimum, prints all three traversals and deletes every node.</p>
+<details class="exam-disclosure exam-code" id="exam-bst-code">
+<summary><h4>Binary search tree — complete program</h4></summary>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
+};
+
+Node* insert(Node* root, int value) {
+    // Base case: insert at an empty position.
+    if (root == nullptr) {
+        return new Node{value, nullptr, nullptr};
+    }
+
+    if (value &lt; root-&gt;data) {
+        root-&gt;left = insert(root-&gt;left, value);
+    }
+    else if (value &gt; root-&gt;data) {
+        root-&gt;right = insert(root-&gt;right, value);
+    }
+    // Equal values are ignored.
+
+    return root;
+}
+
+bool search(Node* root, int value) {
+    if (root == nullptr) {
+        return false;
+    }
+
+    if (value == root-&gt;data) {
+        return true;
+    }
+
+    if (value &lt; root-&gt;data) {
+        return search(root-&gt;left, value);
+    }
+
+    return search(root-&gt;right, value);
+}
+
+Node* findMinimum(Node* root) {
+    if (root == nullptr) {
+        return nullptr;
+    }
+
+    while (root-&gt;left != nullptr) {
+        root = root-&gt;left;
+    }
+
+    return root;
+}
+
+void inorder(Node* root) {
+    if (root != nullptr) {
+        inorder(root-&gt;left);
+        cout &lt;&lt; root-&gt;data &lt;&lt; &#x27; &#x27;;
+        inorder(root-&gt;right);
+    }
+}
+
+void preorder(Node* root) {
+    if (root != nullptr) {
+        cout &lt;&lt; root-&gt;data &lt;&lt; &#x27; &#x27;;
+        preorder(root-&gt;left);
+        preorder(root-&gt;right);
+    }
+}
+
+void postorder(Node* root) {
+    if (root != nullptr) {
+        postorder(root-&gt;left);
+        postorder(root-&gt;right);
+        cout &lt;&lt; root-&gt;data &lt;&lt; &#x27; &#x27;;
+    }
+}
+
+void deleteTree(Node* root) {
+    if (root != nullptr) {
+        deleteTree(root-&gt;left);
+        deleteTree(root-&gt;right);
+        delete root;
+    }
+}
+
+int main() {
+    Node* root = nullptr;
+
+    int values[] = {40, 20, 60, 10, 30, 50, 70};
+
+    for (int value : values) {
+        root = insert(root, value);
+    }
+
+    cout &lt;&lt; &quot;Search 30: &quot;
+         &lt;&lt; (search(root, 30) ? &quot;Found&quot; : &quot;Not found&quot;) &lt;&lt; &#x27;\n&#x27;;
+
+    cout &lt;&lt; &quot;Search 25: &quot;
+         &lt;&lt; (search(root, 25) ? &quot;Found&quot; : &quot;Not found&quot;) &lt;&lt; &#x27;\n&#x27;;
+
+    Node* minimum = findMinimum(root);
+    if (minimum != nullptr) {
+        cout &lt;&lt; &quot;Minimum: &quot; &lt;&lt; minimum-&gt;data &lt;&lt; &#x27;\n&#x27;;
+    }
+
+    cout &lt;&lt; &quot;Inorder: &quot;;
+    inorder(root);
+    cout &lt;&lt; &#x27;\n&#x27;;
+
+    cout &lt;&lt; &quot;Preorder: &quot;;
+    preorder(root);
+    cout &lt;&lt; &#x27;\n&#x27;;
+
+    cout &lt;&lt; &quot;Postorder: &quot;;
+    postorder(root);
+    cout &lt;&lt; &#x27;\n&#x27;;
+
+    deleteTree(root);
+    root = nullptr;
+
+    return 0;
+}</code></pre>
+<h5>Expected output</h5>
+<pre><code>Search 30: Found
+Search 25: Not found
+Minimum: 10
+Inorder: 10 20 30 40 50 60 70
+Preorder: 40 20 10 30 60 50 70
+Postorder: 10 30 20 50 70 60 40</code></pre>
+</details>
+<p><code>deleteTree()</code> uses postorder: it deletes the children before deleting their parent.</p>
+<h4>Skewed trees</h4>
+<p>Inserting already sorted values into an ordinary BST can produce a chain. For the sequence <code>10, 20, 30, 40</code>:</p>
+<pre><code>10
+  \
+   20
+     \
+      30
+        \
+         40</code></pre>
+<p>This is a <strong>right-skewed tree</strong>. Inserting the values in descending order produces a left-skewed tree.</p>
+<table><thead><tr><th scope="col">Feature</th><th scope="col">Balanced BST</th><th scope="col">Skewed BST</th></tr></thead><tbody><tr><th scope="row">Shape</th><td>Subtrees have similar heights</td><td>Nodes form a chain</td></tr><tr><th scope="row">Height</th><td>O(log n)</td><td>O(n)</td></tr><tr><th scope="row">Search and insertion</th><td>O(log n)</td><td>O(n)</td></tr><tr><th scope="row">Advantages</th><td>Short search paths</td><td>Still obeys the BST rule; inorder remains sorted</td></tr><tr><th scope="row">Disadvantages</th><td>An ordinary BST does not maintain balance automatically</td><td>Loses the usual search-speed advantage; recursion can become deep</td></tr><tr><th scope="row">Use cases</th><td>Efficient ordered searching when balance is maintained</td><td>Mainly a case to recognise and avoid</td></tr></tbody></table>
+<p>An ordinary BST does <strong>not</strong> automatically rebalance itself.</p>
+<h4>Exam reminders</h4>
+<ul><li>The BST rule applies throughout each subtree.</li><li>Start drawing with the first inserted value as the root.</li><li>Follow comparisons from the root for every insertion.</li><li>Preserve returned pointers when inserting recursively.</li><li>The minimum is leftmost; the maximum is rightmost.</li><li>Inorder: <strong>Left, Node, Right</strong>.</li><li>Preorder: <strong>Node, Left, Right</strong>.</li><li>Postorder: <strong>Left, Right, Node</strong>.</li><li>A BST is not necessarily balanced.</li><li>Traversing every node takes O(n), regardless of tree shape.</li></ul>
 </details>
 </section>
 
