@@ -26,9 +26,7 @@ const ids = [...combined.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length, new Set(ids).size, 'IDs must be unique across static and generated content');
 const allIds = new Set(ids);
 const links = [...combined.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
-// The Learning Lab adds these three targets when its script initializes.
-const runtimeIds = new Set(['quiz-builder', 'code-practice', 'code-tracer']);
-assert.deepEqual([...new Set(links.filter(id=>!allIds.has(id) && !runtimeIds.has(id)))], [], 'Every page jump must resolve');
+assert.deepEqual([...new Set(links.filter(id=>!allIds.has(id)))], [], 'Every page jump must resolve');
 const apiCardCount = (generated.match(/class="card ca-api-card"/g)||[]).length;
 assert.equal(apiCardCount, 125);
 assert.equal((node('ca-topics').innerHTML.match(/class="card ca-topic-card"/g)||[]).length, 24);
@@ -54,7 +52,6 @@ assert.match(node('ca-name-index').innerHTML, /href="#ca-api-gmm"/);
 assert.ok(html.indexOf('id="ca-api"') > html.indexOf('id="chapter-5"'), 'API reference follows general chapters');
 assert.ok(html.indexOf('id="general-code-reference"') > html.indexOf('id="chapter-5"'), 'Code walkthroughs follow Chapter 5');
 assert.ok(html.indexOf('id="general-code-cluster-k"') > html.indexOf('id="general-code-reference"'), 'Topic 5 has a code walkthrough');
-assert.ok(html.indexOf('id="ca-api"') < html.indexOf('id="preparation-station"'), 'API reference precedes learning lab');
 assert.match(html, /PCA centres the input but does not automatically scale/);
 assert.match(html, /ccp_alpha/);
 assert.match(html, /SSE=600 and SST=20,000/);

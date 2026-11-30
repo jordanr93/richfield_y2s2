@@ -1,0 +1,88 @@
+/* machine-learning specific content. Shared components: module-theme.css. */
+
+.ca-collapsible > summary .section-heading {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.ca-collapsible > .section-inner {
+  margin-top: 1.4rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card.wide {
+  grid-column: 1 / -1;
+}
+
+.card li {
+  color: #d6dde6;
+}
+
+.diagram {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+
+.diagram.flow {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.diagram.compare {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.diagram .node {
+  min-height: 70px;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #101720;
+  text-align: center;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.diagram .node small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chapter {
+  margin-top: 1.5rem;
+  scroll-margin-top: 1rem;
+}
+
+.chapter > h3 {
+  margin: 0 0 0.85rem;
+  font-size: 1.55rem;
+}
+
+.glossary-card summary span {
+  font-size: 1.1rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.back-row {
+  margin-top: 1rem;
+}
+
+@media (max-width: 980px) {
+.grid {
+  grid-template-columns: 1fr;
+}
+
+.diagram.flow,
+.diagram.compare {
+  grid-template-columns: 1fr;
+}
+}

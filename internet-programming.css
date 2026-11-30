@@ -1,0 +1,360 @@
+/* internet-programming specific content. Shared components: module-theme.css. */
+
+.chapter {
+  margin-top: 1.6rem;
+  padding-top: 0.5rem;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.chapter-card {
+  border-top: 3px solid var(--border);
+}
+
+.chapter-card.definition {
+  border-top-color: var(--cyan);
+}
+
+.chapter-card.pattern {
+  border-top-color: var(--green);
+}
+
+.chapter-card.warning {
+  border-top-color: var(--amber);
+}
+
+.chapter-card.danger {
+  border-top-color: var(--red);
+}
+
+.chapter-card.architecture {
+  border-top-color: var(--purple);
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.flow span {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #111820;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.function-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.8rem;
+}
+
+.function-list div {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem;
+  background: #111820;
+}
+
+.function-list strong {
+  color: var(--green);
+}
+
+.chapter-card.wide {
+  grid-column: 1 / -1;
+}
+
+.glossary-card summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.study-section {
+  margin-top: 1.6rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 780px) {
+.chapter-grid,
+.function-list,
+.flow {
+  grid-template-columns: 1fr;
+}
+}
+
+.ip-api-task {
+  margin: 1.6rem 0;
+  scroll-margin-top: 1.25rem;
+}
+
+.ip-api-entry {
+  margin: 0.8rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  scroll-margin-top: 1.25rem;
+}
+
+.ip-api-entry h4 {
+  margin: 0 0 0.4rem;
+  color: var(--module-accent);
+}
+
+.ip-api-entry p {
+  margin: 0.4rem 0;
+}
+
+.ip-reference-label {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+.ip-api-jumps,
+.ip-api-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0;
+}
+
+.ip-api-jumps a,
+.ip-api-entry-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--module-accent-border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.ip-api-letter {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 1.25rem;
+}
+
+.ip-api-letter h4 {
+  display: inline-block;
+  min-width: 2rem;
+  margin: 0;
+  color: var(--module-accent);
+}
+
+.ip-api-letter a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin: 0.2rem 0.45rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.ip-api-entry:target {
+  outline: 2px solid var(--module-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 780px) {
+.ip-api-entry {
+  padding: 0.8rem;
+}
+}
+
+.ip-video-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+
+.ip-video-index-group {
+  margin: 0;
+}
+
+.ip-video-index-group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.ip-video-index-group ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.ip-video-index-group li {
+  margin: 0.2rem 0;
+}
+
+.ip-video-index-group li a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.35rem 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.ip-video-index-group li span {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+
+.ip-video-topic {
+  margin: 2rem 0;
+  scroll-margin-top: 1rem;
+}
+
+.ip-video-topic > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+}
+
+.ip-video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 18px;
+}
+
+.ip-video-card h4 {
+  margin: 0 0 0.5rem;
+  color: var(--module-accent);
+}
+
+.ip-video-card p {
+  margin: 0.4rem 0;
+}
+
+.ip-video-credit {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.ip-video-scope {
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  color: var(--green);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ip-video-scope.supporting {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.ip-video-playlist-link {
+  margin: 0.5rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.ip-resource-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.ip-video-embed {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  aspect-ratio: 16 / 9;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--code-bg);
+}
+
+.ip-resource-note {
+  color: var(--muted);
+  margin-top: 0.75rem;
+}
+
+.legacy-guide-frame {
+  display: block;
+  width: 100%;
+  min-height: 78vh;
+  height: 900px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.legacy-guide-intro {
+  margin-bottom: 1rem;
+}
+
+#exam-focus-areas .exam-topic {
+  margin: 1.2rem 0;
+}
+
+#exam-focus-areas .exam-disclosure > summary > :is(h3, h4) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#exam-focus-areas .exam-topic > summary > h3 {
+  font-size: 1.4rem;
+  line-height: 1.35;
+}
+
+#exam-focus-areas .exam-topic > h4 {
+  margin: 1.3rem 0 0.5rem;
+}
+
+#exam-focus-areas .exam-code {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+#exam-focus-areas .exam-code h5 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+#exam-focus-areas .exam-remember {
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--amber);
+  background: var(--panel);
+}
+
+#exam-focus-areas .ip-exam-sources {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+body.module-internet-programming #test-focus-areas > summary > h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.3;
+}
