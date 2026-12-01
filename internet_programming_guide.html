@@ -195,7 +195,7 @@ if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
 <details class="card exam-disclosure exam-topic" id="exam-validation"><summary><h3>Validate input and escape output</h3></summary>
 <p><strong>Main idea:</strong> check the answer before accepting it, then escape it before displaying it in HTML.</p><ol><li><strong>Read</strong> the submitted value. Use <code>trim()</code> to remove spaces at the beginning and end.</li><li><strong>Validate</strong> it: is it filled in, and is its format valid?</li><li><strong>Escape</strong> it when printing it into HTML.</li></ol><div class="table-wrap"><table><thead><tr><th scope="col">Tool</th><th scope="col">Question it answers</th><th scope="col">Remember</th></tr></thead><tbody><tr><td><code>isset()</code></td><td>Was a non-null value supplied?</td><td>True even for <code>""</code>.</td></tr><tr><td><code>empty()</code></td><td>Is it missing or empty?</td><td>Also treats <code>"0"</code> as empty. Spaces need <code>trim()</code> first.</td></tr><tr><td><code>filter_var($email, FILTER_VALIDATE_EMAIL)</code></td><td>Does this look like a valid email address?</td><td>Returns <code>false</code> for an invalid format; does not prove the mailbox exists.</td></tr><tr><td><code>htmlspecialchars()</code></td><td>How can I display this text safely in HTML?</td><td>Makes tags display as text. It does not validate input or protect SQL.</td></tr></tbody></table></div><p><strong>Example:</strong> <code>&lt;b&gt;Amina&lt;/b&gt;</code> should display as typed, rather than making the name bold.</p>
 <h4>Worked examples</h4>
-<p><strong>Code help:</strong> <code>is_string()</code> checks for text; <code>?? ""</code> supplies a blank default; <code>=== false</code> checks for a failed validation.</p><details class="exam-disclosure exam-code"><summary><h4>Required name and valid email — save as validate.php</h4></summary><pre><code class="language-php">&lt;?php
+<p><strong>Supporting technique:</strong> <code>is_string()</code> checks that a submitted value is text before trimming it. In the example, <code>?? ""</code> supplies a blank default and <code>=== false</code> checks whether email validation failed.</p><details class="exam-disclosure exam-code"><summary><h4>Required name and valid email — save as validate.php</h4></summary><pre><code class="language-php">&lt;?php
 if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
     $name = is_string($_POST[&quot;name&quot;] ?? null) ? trim($_POST[&quot;name&quot;]) : &quot;&quot;;
     $email = is_string($_POST[&quot;email&quot;] ?? null) ? trim($_POST[&quot;email&quot;]) : &quot;&quot;;
@@ -226,7 +226,7 @@ if ($credentialsAreValid) {
     $_SESSION[&quot;user_id&quot;] = $verifiedUserId;
     header(&quot;Location: protected.php&quot;);
     exit;
-}</code></pre><p><strong>Prerequisite:</strong> the login code must supply <code>$credentialsAreValid</code> and <code>$verifiedUserId</code> after verifying credentials. Session ID regeneration is supporting login practice.</p></details>
+}</code></pre><p><strong>Prerequisite:</strong> the login code must supply <code>$credentialsAreValid</code> and <code>$verifiedUserId</code> after verifying credentials.</p><p><strong>Supporting technique:</strong> <code>session_regenerate_id(true)</code> gives the user a new session ID after a successful login.</p></details>
 <details class="exam-disclosure exam-code"><summary><h4>Protected page — save as protected.php</h4></summary><pre><code class="language-php">&lt;?php
 session_start();
 if (!isset($_SESSION[&quot;user_id&quot;])) {
@@ -282,6 +282,18 @@ echo &quot;Appended &quot; . $written . &quot; bytes.&quot;;</code></pre><p><str
 <details class="card exam-disclosure exam-topic" id="exam-record-totals"><summary><h3>Split records with explode() and build array totals</h3></summary>
 <p><strong>Main idea:</strong> read each line, split it into fields, calculate its amount, and add that amount to a running total.</p><h4>Understand one record</h4><pre><code>Books|2|50</code></pre><p>This is one <strong>record</strong> with three <strong>fields</strong>: item = Books, quantity = 2, price = 50. The <code>|</code> character separates them.</p><ol><li><strong>Split:</strong> <code>explode("|", $record)</code> produces <code>["Books", "2", "50"]</code>.</li><li><strong>Calculate:</strong> quantity × price gives <code>2 × 50 = 100</code>.</li><li><strong>Add:</strong> increase the Books total by 100. Keep the earlier total when another Books record appears.</li></ol><p><strong>Array key:</strong> <code>$totals["Books"]</code> stores the Books total. <code>?? 0</code> supplies zero if that key is missing. <code>+=</code> means “add to the current value”.</p><h4>Advantages and disadvantages</h4><div class="table-wrap"><table><thead><tr><th scope="col">Choice</th><th scope="col">Advantage</th><th scope="col">Disadvantage / limitation</th></tr></thead><tbody><tr><td>Delimited text + <code>explode()</code></td><td>Simple for small files with a consistent format.</td><td>A separator inside a field can break the split; quoted CSV needs a CSV parser.</td></tr><tr><td>Associative array totals</td><td>Keeps a separate total for each named category.</td><td>Spelling differences create separate categories; totals must be saved if needed after the request.</td></tr></tbody></table></div>
 <h4>Worked examples</h4>
+<details class="exam-disclosure exam-code"><summary><h4>Add array values to get a grand total</h4></summary>
+<pre><code class="language-php">&lt;?php
+$amounts = [100, 30, 50];
+$total = 0;
+
+foreach ($amounts as $amount) {
+    $total += $amount;
+}
+
+echo $total;</code></pre>
+<p>The total starts at 0, then reaches 100, 130 and 180. The script prints <code>180</code>. The next example calculates those amounts from file records and also keeps a separate total for each item.</p>
+</details>
 <h4>Example data: sales.txt</h4><pre><code>Books|2|50
 Pens|3|10
 Books|1|50</code></pre><details class="exam-disclosure exam-code"><summary><h4>Read records and accumulate totals</h4></summary><pre><code class="language-php">&lt;?php
@@ -329,7 +341,7 @@ UPDATE students SET mark = 55 WHERE id = 2;</code></pre><p><strong>Trace, in ord
 <details class="card exam-disclosure exam-topic" id="exam-mysqli"><summary><h3>Connect, query and read results with MySQLi</h3></summary>
 <p><strong>Main idea:</strong> PHP connects to MySQL, sends SQL, then reads the returned rows.</p><div class="table-wrap"><table><thead><tr><th scope="col">Step</th><th scope="col">Function</th><th scope="col">What you get</th></tr></thead><tbody><tr><td>1 · Connect</td><td><code>mysqli_connect(host, user, password, database)</code></td><td>A connection, stored here as <code>$db</code>.</td></tr><tr><td>2 · Query</td><td><code>mysqli_query($db, $sql)</code></td><td>For SELECT: a set of matching rows, stored as <code>$result</code>.</td></tr><tr><td>3 · Read</td><td><code>mysqli_fetch_assoc($result)</code></td><td>The next row as a named array, such as <code>$row["name"]</code>.</td></tr></tbody></table></div><p><strong>Keep reading:</strong> call <code>mysqli_fetch_assoc()</code> in a loop. It returns <code>null</code> when there are no more rows. If SELECT matches no rows, the loop runs zero times.</p><p><strong>INSERT and UPDATE:</strong> a successful <code>mysqli_query()</code> returns <code>true</code> for these statements. There are no result rows to fetch. Failures can return <code>false</code> or throw an exception, depending on error settings.</p><h4>Advantages and disadvantages</h4><div class="table-wrap"><table><thead><tr><th scope="col">Choice</th><th scope="col">Advantage</th><th scope="col">Disadvantage / limitation</th></tr></thead><tbody><tr><td>MySQLi</td><td>A clear connect/query/read sequence; columns can be read by name.</td><td>Works with MySQL-compatible databases; connection and query errors need handling.</td></tr><tr><td>Fixed SQL in <code>mysqli_query()</code></td><td>Short and clear for the examples below.</td><td>Do not build SQL by joining in form input. Use prepared statements with bound values for user input.</td></tr></tbody></table></div>
 <h4>Worked examples</h4>
-<p><strong>To run this:</strong> use a local MySQL database with the students table and rows from the SQL example. Replace the connection settings. The <code>try</code>/<code>catch</code> block handles database errors.</p><details class="exam-disclosure exam-code"><summary><h4>Complete SELECT example — save as students.php</h4></summary><pre><code class="language-php">&lt;?php
+<p><strong>To run this:</strong> use a local MySQL database with the students table and rows from the SQL example. Replace the connection settings.</p><p><strong>Supporting technique:</strong> <code>mysqli_report()</code> enables exceptions in this example. The <code>try</code>/<code>catch</code> block handles connection and query errors.</p><details class="exam-disclosure exam-code"><summary><h4>Complete SELECT example — save as students.php</h4></summary><pre><code class="language-php">&lt;?php
 // Prerequisite: a MySQL database with the students table above.
 // Replace these placeholders with your local database settings.
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -346,7 +358,7 @@ try {
     mysqli_close($db);
 } catch (mysqli_sql_exception $error) {
     exit(&quot;Database operation failed.&quot;);
-}</code></pre><p><strong>Expected output after the three SQL statements above:</strong> Amina: 65, Ben: 55 and Cara: 78, each on its own HTML line. With no matching rows, the loop runs zero times. The example explicitly enables exception reporting and catches connection/query failures.</p></details>
+}</code></pre><p><strong>Expected output after the three SQL statements above:</strong> Amina: 65, Ben: 55 and Cara: 78, each on its own HTML line. With no matching rows, the loop runs zero times.</p></details>
 <p class="exam-remember"><strong>Remember:</strong> Query with the connection (<code>$db</code>); fetch from the result (<code>$result</code>). HTML escaping protects displayed text, not SQL.</p>
 <p><strong>Full explanation:</strong> <a href="#ch4-code-mysqli-read-fruit">Existing MySQLi example</a> · <a href="#chapter-4">Database chapter</a></p><p><a href="#exam-focus-areas">Back to exam focus</a></p></details>
 <p class="ip-exam-sources">PHP reference checks: <a href="https://www.php.net/manual/en/function.empty.php">empty()</a> · <a href="https://www.php.net/manual/en/function.fopen.php">fopen()</a> · <a href="https://www.php.net/manual/en/mysqli.query.php">mysqli_query()</a> · <a href="https://www.php.net/manual/en/mysqli.fetch-assoc.php">mysqli_fetch_assoc()</a>.</p>
