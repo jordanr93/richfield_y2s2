@@ -194,6 +194,23 @@ if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
 <p><strong>Full explanation:</strong> <a href="#ch1-1-form-basics">Form structure</a> · <a href="#ch1-2-get-post">GET vs POST</a> · <a href="#ch1-3-superglobals">Superglobals</a></p><p><a href="#exam-focus-areas">Back to exam focus</a></p></details>
 <details class="card exam-disclosure exam-topic" id="exam-validation"><summary><h3>Validate input and escape output</h3></summary>
 <p><strong>Main idea:</strong> check the answer before accepting it, then escape it before displaying it in HTML.</p><ol><li><strong>Read</strong> the submitted value. Use <code>trim()</code> to remove spaces at the beginning and end.</li><li><strong>Validate</strong> it: is it filled in, and is its format valid?</li><li><strong>Escape</strong> it when printing it into HTML.</li></ol><div class="table-wrap"><table><thead><tr><th scope="col">Tool</th><th scope="col">Question it answers</th><th scope="col">Remember</th></tr></thead><tbody><tr><td><code>isset()</code></td><td>Was a non-null value supplied?</td><td>True even for <code>""</code>.</td></tr><tr><td><code>empty()</code></td><td>Is it missing or empty?</td><td>Also treats <code>"0"</code> as empty. Spaces need <code>trim()</code> first.</td></tr><tr><td><code>filter_var($email, FILTER_VALIDATE_EMAIL)</code></td><td>Does this look like a valid email address?</td><td>Returns <code>false</code> for an invalid format; does not prove the mailbox exists.</td></tr><tr><td><code>htmlspecialchars()</code></td><td>How can I display this text safely in HTML?</td><td>Makes tags display as text. It does not validate input or protect SQL.</td></tr></tbody></table></div><p><strong>Example:</strong> <code>&lt;b&gt;Amina&lt;/b&gt;</code> should display as typed, rather than making the name bold.</p>
+<details class="exam-disclosure exam-code">
+<summary><h4>filter_var() parameters and validation filters</h4></summary>
+<ol>
+<li><strong>Value</strong> is the input to check, such as <code>$email</code>.</li>
+<li><strong>Filter</strong> is the rule to apply, such as <code>FILTER_VALIDATE_EMAIL</code>.</li>
+<li><strong>Options</strong> is an optional third argument for settings such as an integer range.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Filter</th><th scope="col">What it checks</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>FILTER_VALIDATE_EMAIL</code> (exam example)</th><td>Email address format</td><td><code>filter_var($email, FILTER_VALIDATE_EMAIL)</code></td></tr>
+<tr><th scope="row"><code>FILTER_VALIDATE_INT</code></th><td>Whether a value is an integer</td><td><code>filter_var($age, FILTER_VALIDATE_INT, ['options' =&gt; ['min_range' =&gt; 18]])</code></td></tr>
+<tr><th scope="row"><code>FILTER_VALIDATE_URL</code></th><td>URL format</td><td><code>filter_var($url, FILTER_VALIDATE_URL)</code></td></tr>
+</tbody>
+</table></div>
+<p><strong>Remember:</strong> Pass a filter explicitly. For these examples, test for failure with <code>=== false</code>, because a valid integer can be <code>0</code>. Email validation checks format only.</p>
+</details>
 <h4>Worked examples</h4>
 <p><strong>Supporting technique:</strong> <code>is_string()</code> checks that a submitted value is text before trimming it. In the example, <code>?? ""</code> supplies a blank default and <code>=== false</code> checks whether email validation failed.</p><details class="exam-disclosure exam-code"><summary><h4>Required name and valid email — save as validate.php</h4></summary><pre><code class="language-php">&lt;?php
 if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
