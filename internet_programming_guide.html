@@ -177,8 +177,13 @@
 <p><strong>Main idea:</strong> a form sends the user’s answers to a PHP script.</p><div class="table-wrap"><table><thead><tr><th scope="col">Form part</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody><tr><td><code>action</code></td><td>Where to send the form</td><td><code>action="form.php"</code></td></tr><tr><td><code>method</code></td><td>How to send the answers</td><td><code>method="post"</code></td></tr><tr><td><code>name</code></td><td>The key PHP uses to read an answer</td><td><code>name="email"</code> becomes <code>$_POST["email"]</code></td></tr><tr><td><code>id</code></td><td>Connects an input to its label</td><td>The label’s <code>for</code> matches the input’s <code>id</code></td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">Where answers travel</th><th scope="col">PHP reads them from</th></tr></thead><tbody><tr><td>GET</td><td>In the URL: <code>?name=Amina</code></td><td><code>$_GET</code></td></tr><tr><td>POST</td><td>In the request body, outside the URL</td><td><code>$_POST</code></td></tr></tbody></table></div><h4>Advantages and disadvantages</h4><div class="table-wrap"><table><thead><tr><th scope="col">Choice</th><th scope="col">Advantage</th><th scope="col">Disadvantage / limitation</th></tr></thead><tbody><tr><td>GET</td><td>Search results are easy to bookmark or share.</td><td>Answers are visible in the URL; unsuitable for secrets or large submissions.</td></tr><tr><td>POST</td><td>Useful for submitting changes and larger forms.</td><td>Refreshing may submit the form again. POST does not encrypt data; use HTTPS.</td></tr></tbody></table></div><h4>Read an answer safely</h4><p><code>isset($_POST["name"])</code> asks: <strong>was this field sent with a non-null value?</strong> A blank text field is usually sent as <code>""</code>. An unchecked checkbox is usually not sent.</p>
 <h4>Worked examples</h4>
 <details class="exam-disclosure exam-code"><summary><h4>POST form and handler — save as form.php</h4></summary><pre><code class="language-php">&lt;?php
+// Handle the form only after a POST submission.
 if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
+
+    // Check that the field exists and contains text before reading it.
     if (isset($_POST[&quot;name&quot;]) &amp;&amp; is_string($_POST[&quot;name&quot;])) {
+
+        // Escape the name before displaying it in HTML.
         echo &quot;Hello, &quot; . htmlspecialchars($_POST[&quot;name&quot;], ENT_QUOTES, &quot;UTF-8&quot;);
     } else {
         echo &quot;The name field was not submitted as text.&quot;;
@@ -214,13 +219,19 @@ if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
 <h4>Worked examples</h4>
 <p><strong>Supporting technique:</strong> <code>is_string()</code> checks that a submitted value is text before trimming it. In the example, <code>?? ""</code> supplies a blank default and <code>=== false</code> checks whether email validation failed.</p><details class="exam-disclosure exam-code"><summary><h4>Required name and valid email — save as validate.php</h4></summary><pre><code class="language-php">&lt;?php
 if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
+
+    // Read and trim the text fields. Use an empty string for missing or non-text values.
     $name = is_string($_POST[&quot;name&quot;] ?? null) ? trim($_POST[&quot;name&quot;]) : &quot;&quot;;
     $email = is_string($_POST[&quot;email&quot;] ?? null) ? trim($_POST[&quot;email&quot;]) : &quot;&quot;;
+
+    // Check required fields before checking the email format.
     if (empty($name) || empty($email)) {
         echo &quot;Name and email are required.&quot;;
     } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
         echo &quot;Enter a valid email address.&quot;;
     } else {
+
+        // Escape the accepted name when displaying it.
         echo &quot;Accepted: &quot; . htmlspecialchars($name, ENT_QUOTES, &quot;UTF-8&quot;);
     }
 }
@@ -236,18 +247,28 @@ if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
 <p><strong>Main idea:</strong> HTTP does not remember previous requests. Cookies and sessions help a website remember a user.</p><div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">Cookie</th><th scope="col">Session</th></tr></thead><tbody><tr><td>Data stored</td><td>In the browser</td><td>On the server</td></tr><tr><td>Typical use</td><td>Remember a theme preference</td><td>Remember a logged-in user</td></tr><tr><td>PHP access</td><td><code>$_COOKIE</code></td><td><code>session_start()</code>, then <code>$_SESSION</code></td></tr></tbody></table></div><p><strong>The link:</strong> the browser usually holds a session-ID cookie. The server uses that ID to find the session’s data.</p><h4>Advantages and disadvantages</h4><div class="table-wrap"><table><thead><tr><th scope="col">Choice</th><th scope="col">Advantage</th><th scope="col">Disadvantage / limitation</th></tr></thead><tbody><tr><td>Cookies</td><td>Can remember small preferences across visits.</td><td>Users can change, block or delete them. Do not trust a cookie as proof of login.</td></tr><tr><td>Sessions</td><td>Keep login data on the server.</td><td>Need server storage, can expire, and still require protection of the session ID.</td></tr></tbody></table></div><h4>Protect a members-only page</h4><ol><li>Run <code>session_start()</code> before any HTML output.</li><li>Check for the user ID in <code>$_SESSION</code>. Set this ID only after checking login credentials.</li><li>If it is missing, redirect to login with <code>header()</code> and stop with <code>exit</code>.</li></ol>
 <h4>Worked examples</h4>
 <details class="exam-disclosure exam-code"><summary><h4>After a successful login — handler fragment</h4></summary><pre><code class="language-php">&lt;?php
+// Start or resume the session before sending headers.
 session_start();
 // Run this branch only after checking real credentials.
 if ($credentialsAreValid) {
     session_regenerate_id(true);
+
+    // Remember the verified user for later requests.
     $_SESSION[&quot;user_id&quot;] = $verifiedUserId;
     header(&quot;Location: protected.php&quot;);
+
+    // Stop after sending the redirect.
     exit;
 }</code></pre><p><strong>Prerequisite:</strong> the login code must supply <code>$credentialsAreValid</code> and <code>$verifiedUserId</code> after verifying credentials.</p><p><strong>Supporting technique:</strong> <code>session_regenerate_id(true)</code> gives the user a new session ID after a successful login.</p></details>
 <details class="exam-disclosure exam-code"><summary><h4>Protected page — save as protected.php</h4></summary><pre><code class="language-php">&lt;?php
+// Load the session so the page can check the saved user ID.
 session_start();
+
+// Redirect visitors who do not have a verified user ID in the session.
 if (!isset($_SESSION[&quot;user_id&quot;])) {
     header(&quot;Location: login.php&quot;);
+
+    // Stop before the members-only HTML is sent.
     exit;
 }
 ?&gt;
@@ -277,11 +298,15 @@ $path = &quot;notes.txt&quot;;
 if (!file_exists($path)) {
     exit(&quot;File is missing.&quot;);
 }
+
+// Read all lines into an array and strip their newline characters.
 $lines = file($path, FILE_IGNORE_NEW_LINES);
 if ($lines === false) {
     exit(&quot;Cannot read file.&quot;);
 }
 echo count($lines) . &quot; lines\n&quot;;
+
+// Open a separate stream for reading one line at a time.
 $handle = fopen($path, &quot;r&quot;);
 if ($handle === false) {
     exit(&quot;Cannot open file.&quot;);
@@ -291,6 +316,8 @@ echo fgets($handle);        // Reads One and its newline.
 echo ftell($handle) . &quot;\n&quot;;
 rewind($handle);            // Go back to byte position 0.
 echo ftell($handle) . &quot;\n&quot;;
+
+// Read until fgets() returns false, then close the open handle.
 while (($line = fgets($handle)) !== false) {
     echo htmlspecialchars($line, ENT_QUOTES, &quot;UTF-8&quot;);
 }
@@ -302,7 +329,10 @@ One
 One
 Two</code></pre><p><code>ftell()</code> reports a byte offset, not a line number. The offset 4 assumes the stated ASCII text and single-byte LF newlines; CRLF files have different offsets.</p></details>
 <details class="exam-disclosure exam-code"><summary><h4>Append without replacing existing content</h4></summary><pre><code class="language-php">&lt;?php
+// Append a line and keep the existing file contents.
 $written = file_put_contents(&quot;notes.txt&quot;, &quot;Three\n&quot;, FILE_APPEND);
+
+// Check for false because the function returns a byte count on success.
 if ($written === false) {
     exit(&quot;Append failed.&quot;);
 }
@@ -315,9 +345,13 @@ echo &quot;Appended &quot; . $written . &quot; bytes.&quot;;</code></pre><p><str
 <details class="exam-disclosure exam-code"><summary><h4>Add array values to get a grand total</h4></summary>
 <pre><code class="language-php">&lt;?php
 $amounts = [100, 30, 50];
+
+// Start the running total at zero before the loop.
 $total = 0;
 
 foreach ($amounts as $amount) {
+
+    // Add this amount to the total already accumulated.
     $total += $amount;
 }
 
@@ -327,6 +361,7 @@ echo $total;</code></pre>
 <h4>Example data: sales.txt</h4><pre><code>Books|2|50
 Pens|3|10
 Books|1|50</code></pre><details class="exam-disclosure exam-code"><summary><h4>Read records and accumulate totals</h4></summary><pre><code class="language-php">&lt;?php
+// Read the file as an array of non-empty lines.
 $records = file(&quot;sales.txt&quot;, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 if ($records === false) {
     exit(&quot;Cannot read sales.txt.&quot;);
@@ -334,6 +369,8 @@ if ($records === false) {
 $totals = [];
 $grandTotal = 0;
 foreach ($records as $record) {
+
+    // Split the line into fields using the pipe separator.
     $fields = explode(&quot;|&quot;, $record);
     if (count($fields) !== 3) {
         continue; // Skip malformed records.
@@ -342,8 +379,14 @@ foreach ($records as $record) {
     if ($item === &quot;&quot; || !is_numeric($quantity) || !is_numeric($price)) {
         continue;
     }
+
+    // Multiply quantity by price to get the amount for this record.
     $lineTotal = (float) $quantity * (float) $price;
+
+    // Add to the item total, starting from zero for a new item.
     $totals[$item] = ($totals[$item] ?? 0) + $lineTotal;
+
+    // Add the same amount to the total across all items.
     $grandTotal += $lineTotal;
 }
 foreach ($totals as $item =&gt; $total) {
@@ -370,16 +413,38 @@ UPDATE students SET mark = 55 WHERE id = 2;</code></pre><p><strong>Trace, in ord
 <p><strong>Full explanation:</strong> <a href="#chapter-4">SQL and database concepts</a> · <a href="#ch4-glossary">Database glossary</a></p><p><a href="#exam-focus-areas">Back to exam focus</a></p></details>
 <details class="card exam-disclosure exam-topic" id="exam-mysqli"><summary><h3>Connect, query and read results with MySQLi</h3></summary>
 <p><strong>Main idea:</strong> PHP connects to MySQL, sends SQL, then reads the returned rows.</p><div class="table-wrap"><table><thead><tr><th scope="col">Step</th><th scope="col">Function</th><th scope="col">What you get</th></tr></thead><tbody><tr><td>1 · Connect</td><td><code>mysqli_connect(host, user, password, database)</code></td><td>A connection, stored here as <code>$db</code>.</td></tr><tr><td>2 · Query</td><td><code>mysqli_query($db, $sql)</code></td><td>For SELECT: a set of matching rows, stored as <code>$result</code>.</td></tr><tr><td>3 · Read</td><td><code>mysqli_fetch_assoc($result)</code></td><td>The next row as a named array, such as <code>$row["name"]</code>.</td></tr></tbody></table></div><p><strong>Keep reading:</strong> call <code>mysqli_fetch_assoc()</code> in a loop. It returns <code>null</code> when there are no more rows. If SELECT matches no rows, the loop runs zero times.</p><p><strong>INSERT and UPDATE:</strong> a successful <code>mysqli_query()</code> returns <code>true</code> for these statements. There are no result rows to fetch. Failures can return <code>false</code> or throw an exception, depending on error settings.</p><h4>Advantages and disadvantages</h4><div class="table-wrap"><table><thead><tr><th scope="col">Choice</th><th scope="col">Advantage</th><th scope="col">Disadvantage / limitation</th></tr></thead><tbody><tr><td>MySQLi</td><td>A clear connect/query/read sequence; columns can be read by name.</td><td>Works with MySQL-compatible databases; connection and query errors need handling.</td></tr><tr><td>Fixed SQL in <code>mysqli_query()</code></td><td>Short and clear for the examples below.</td><td>Do not build SQL by joining in form input. Use prepared statements with bound values for user input.</td></tr></tbody></table></div>
+<details class="exam-disclosure exam-code">
+<summary><h4>mysqli_report() and its reporting flags</h4></summary>
+<p><strong>Supporting technique.</strong> <code>mysqli_report($flags)</code> takes one integer argument that controls how MySQLi reports errors. Set it before calling <code>mysqli_connect()</code> so it applies to the connection and the queries that follow.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Flag</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>MYSQLI_REPORT_ERROR</code></th><td>Enables reporting of MySQLi errors.</td></tr>
+<tr><th scope="row"><code>MYSQLI_REPORT_STRICT</code></th><td>Turns reported errors into <code>mysqli_sql_exception</code> exceptions instead of warnings.</td></tr>
+<tr><th scope="row"><code>MYSQLI_REPORT_OFF</code></th><td>Turns off MySQLi error reporting. Code using this mode should check return values for failure.</td></tr>
+</tbody>
+</table></div>
+<pre><code class="language-php">// Combine the two flags to report database errors as exceptions.
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);</code></pre>
+<p>The <code>|</code> combines two flags into one argument. With both flags enabled, a connection or query error in the worked example jumps to <code>catch (mysqli_sql_exception $error)</code>. A successful <code>SELECT</code> that matches zero rows still succeeds.</p>
+</details>
 <h4>Worked examples</h4>
 <p><strong>To run this:</strong> use a local MySQL database with the students table and rows from the SQL example. Replace the connection settings.</p><p><strong>Supporting technique:</strong> <code>mysqli_report()</code> enables exceptions in this example. The <code>try</code>/<code>catch</code> block handles connection and query errors.</p><details class="exam-disclosure exam-code"><summary><h4>Complete SELECT example — save as students.php</h4></summary><pre><code class="language-php">&lt;?php
 // Prerequisite: a MySQL database with the students table above.
 // Replace these placeholders with your local database settings.
+// Report database errors as exceptions so the catch block can handle them.
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 try {
+
+    // Connect to the local MySQL database.
     $db = mysqli_connect(&quot;localhost&quot;, &quot;study_user&quot;, &quot;your_password&quot;, &quot;college&quot;);
     mysqli_set_charset($db, &quot;utf8mb4&quot;);
+
+    // Run the SELECT and keep the result for the fetch loop.
     $result = mysqli_query($db,
         &quot;SELECT id, name, mark FROM students WHERE mark &gt;= 50 ORDER BY id&quot;);
+
+    // Read one row at a time using column names as array keys.
     while ($row = mysqli_fetch_assoc($result)) {
         echo htmlspecialchars($row[&quot;name&quot;], ENT_QUOTES, &quot;UTF-8&quot;)
             . &quot;: &quot; . (int) $row[&quot;mark&quot;] . &quot;&lt;br&gt;&quot;;
@@ -389,6 +454,42 @@ try {
 } catch (mysqli_sql_exception $error) {
     exit(&quot;Database operation failed.&quot;);
 }</code></pre><p><strong>Expected output after the three SQL statements above:</strong> Amina: 65, Ben: 55 and Cara: 78, each on its own HTML line. With no matching rows, the loop runs zero times.</p></details>
+<details class="exam-disclosure exam-code">
+<summary><h4>Study guide example — read the fruit table</h4></summary>
+<p>This example follows §4.20, <em>Reading Data</em>, pp. 129–131. Save the PHP portion as <code>get_fruit.php</code>. Use the local <code>mydatabase</code> database with the <code>fruit</code> table from the <a href="#ch4-code-mysqli-read-fruit">guide’s fruit example</a>.</p>
+<pre><code class="language-php">&lt;?php
+$servername = &quot;localhost&quot;;
+$username = &quot;root&quot;;
+$password = &quot;&quot;;
+$database = &quot;mydatabase&quot;;
+
+// Connect using the guide’s local database settings.
+$conn = mysqli_connect($servername, $username, $password, $database);
+if (!$conn) {
+    die(&quot;Connection failed: &quot; . mysqli_connect_error());
+}
+
+$sql = &quot;SELECT * FROM fruit&quot;;
+
+// Send the SELECT to MySQL using the open connection.
+$result = mysqli_query($conn, $sql);
+if (!$result) {
+    die(&quot;Query failed: &quot; . mysqli_error($conn));
+}
+
+echo &quot;&lt;ul&gt;&quot;;
+
+// Fetch each row as an associative array keyed by column name.
+while ($row = mysqli_fetch_assoc($result)) {
+    echo &quot;&lt;li&gt;A &quot; . htmlspecialchars($row[&quot;name&quot;]) . &quot; is &quot;
+        . htmlspecialchars($row[&quot;color&quot;]) . &quot;&lt;/li&gt;&quot;;
+}
+echo &quot;&lt;/ul&gt;&quot;;
+
+// Close the database connection after reading the rows.
+mysqli_close($conn);</code></pre>
+<p>With the guide’s sample data, the page lists “A banana is yellow”, “A tangerine is orange” and “A plum is purple”.</p>
+</details>
 <p class="exam-remember"><strong>Remember:</strong> Query with the connection (<code>$db</code>); fetch from the result (<code>$result</code>). HTML escaping protects displayed text, not SQL.</p>
 <p><strong>Full explanation:</strong> <a href="#ch4-code-mysqli-read-fruit">Existing MySQLi example</a> · <a href="#chapter-4">Database chapter</a></p><p><a href="#exam-focus-areas">Back to exam focus</a></p></details>
 <p class="ip-exam-sources">PHP reference checks: <a href="https://www.php.net/manual/en/function.empty.php">empty()</a> · <a href="https://www.php.net/manual/en/function.fopen.php">fopen()</a> · <a href="https://www.php.net/manual/en/mysqli.query.php">mysqli_query()</a> · <a href="https://www.php.net/manual/en/mysqli.fetch-assoc.php">mysqli_fetch_assoc()</a>.</p>
